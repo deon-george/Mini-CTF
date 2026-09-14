@@ -41,6 +41,28 @@ def dashboard():
         return redirect("/login")
     return render_template("dashboard.html", user=session.get("user"), role=session.get("role"))
 
+@app.route("/profile")
+def profile():
+    session = current_session()
+    if not session:
+        return redirect("/login")
+    return render_template("profile.html", user=session.get("user"), role=session.get("role"))
+
+@app.route("/orders")
+def orders():
+    session = current_session()
+    if not session:
+        return redirect("/login")
+    return render_template("orders.html", user=session.get("user"))
+
+@app.route("/reports", methods=["GET", "POST"])
+def reports():
+    session = current_session()
+    if not session:
+        return redirect("/login")
+    submitted = request.method == "POST"
+    return render_template("reports.html", user=session.get("user"), submitted=submitted)
+
 @app.route("/admin")
 def admin():
     session = current_session()
