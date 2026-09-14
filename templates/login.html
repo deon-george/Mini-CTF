@@ -1,0 +1,19 @@
+<!doctype html><html><head><title>Employee Login | ByteCafe</title><link rel="stylesheet" href="/static/style.css"></head><body class="login-page">
+<header class="login-nav"><a class="login-brand" href="/">☕ <strong>ByteCafe</strong></a><span class="login-divider"></span><span class="login-portal">Employee Portal</span><a class="home-button" href="/">Back to Home <span>⌂</span></a></header>
+<main class="login-main">
+<div class="login-sticky login-sticky-yellow">GOOD<br>COFFEE<br>BETTER<br>PEOPLE<br><span>━━</span></div>
+<div class="login-sticky login-sticky-green">SAME<br>PEOPLE<br>DIFFERENT<br>IDEAS<br><span>━━</span></div>
+<div class="login-sticky login-sticky-pink">LOGIN<br>WORK<br>HACK<br>REPEAT<br><span>━━</span></div>
+<div class="coffee-cup">☕<strong>FUEL<br>YOUR<br>IDEAS</strong></div>
+<section class="login-card">
+<div class="login-copy"><div class="secure-label">SECURE ACCESS</div><h1>Employee<br>Login</h1><p>Use your ByteCafe employee credentials.</p></div><div class="lock-mark">🔒</div>
+{% if error %}<div class="error login-error">{{error}}</div>{% endif %}
+<form method="post" class="login-form"><label for="username">Username</label><div class="field-wrap"><span>♙</span><input id="username" name="username" placeholder="Enter your username" autocomplete="username" required></div>
+<label for="password">Password</label><div class="field-wrap"><span>♙</span><input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required><button class="password-toggle" type="button" aria-label="Show password" onclick="togglePassword()">◉</button></div>
+<button class="signin-button" type="submit">Sign in <span>→</span></button></form>
+<div class="login-credentials"><span>ⓘ</span><strong>CTF credentials</strong><br><span></span><b>employee / coffee123</b></div>
+</section>
+</main>
+<footer class="login-footer"><span>© 2025 ByteCafe<br>Employee Portal</span><span>BREW&nbsp; | &nbsp;BUILD&nbsp; | &nbsp;BELONG</span></footer>
+<script>function togglePassword(){const input=document.getElementById('password');const button=document.querySelector('.password-toggle');const visible=input.type==='text';input.type=visible?'password':'text';button.setAttribute('aria-label',visible?'Show password':'Hide password');}</script>
+</body></html>
