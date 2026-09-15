@@ -1,5 +1,67 @@
 <!doctype html><html><head><title>Profile | ByteCafe</title><link rel="stylesheet" href="/static/style.css"></head><body class="portal-page profile-page">
 <header class="portal-nav"><a class="portal-brand" href="/dashboard">[BC] <strong>ByteCafe</strong></a><span class="portal-divider"></span><span class="portal-label">Employee Portal / Profile</span><a class="portal-back" href="/dashboard">Dashboard &rarr;</a></header>
-<main class="portal-main"><div class="portal-heading"><div class="portal-kicker">EMPLOYEE PROFILE</div><h1>Your profile.</h1><p>Keep your people details close and your coffee order closer.</p></div>
-<section class="profile-layout"><div class="profile-card profile-identity"><div class="avatar">{{ user[0]|upper }}</div><div><div class="profile-label">SIGNED IN AS</div><h2>{{ user }}</h2><span class="status-chip">ACTIVE</span></div></div><div class="profile-card"><div class="profile-label">ROLE</div><h2>{{ role|title }}</h2><p>Employee access is enabled for your ByteCafe workspace.</p></div><div class="profile-card profile-wide"><div class="profile-label">CONTACT DETAILS</div><div class="detail-grid"><div><span>EMAIL</span><strong>{{ user }}@bytecafe.local</strong></div><div><span>TEAM</span><strong>Operations</strong></div><div><span>LOCATION</span><strong>Downtown Cafe</strong></div><div><span>MEMBER SINCE</span><strong>January 2025</strong></div></div></div></section></main>
+<main class="portal-main">
+<div class="portal-heading"><div class="portal-kicker">EMPLOYEE PROFILE</div><h1>Employee lookup.</h1><p>Look up team member details by employee ID.</p></div>
+
+<div class="profile-card profile-wide" style="margin-bottom:24px;">
+  <div class="profile-label">EMPLOYEE ID SEARCH</div>
+  <form method="get" class="lookup-form">
+    <div class="field-wrap">
+      <span>♙</span>
+      <input type="text" name="id" placeholder="Enter employee ID, e.g. 104" value="{{ request.args.get('id','') }}" required>
+    </div>
+    <button class="signin-button" type="submit">View Profile &rarr;</button>
+  </form>
+</div>
+
+{% if not_found %}
+<div class="profile-card" style="border-color:#ef4444;">
+  <div class="profile-label">NOT FOUND</div>
+  <h2>No employee with ID {{ emp_id }}.</h2>
+  <p>Double-check the employee ID and try again.</p>
+</div>
+{% elif employee %}
+<section class="profile-layout">
+  <div class="profile-card profile-identity">
+    <div class="avatar">{{ employee.name[0] }}</div>
+    <div>
+      <div class="profile-label">EMPLOYEE</div>
+      <h2>{{ employee.name }}</h2>
+      <span class="status-chip">ACTIVE</span>
+    </div>
+  </div>
+  <div class="profile-card"><div class="profile-label">ROLE</div><h2>{{ employee.role }}</h2><p>Team member profile — Operations division.</p></div>
+  <div class="profile-card profile-wide">
+    <div class="profile-label">CONTACT DETAILS</div>
+    <div class="detail-grid">
+      <div><span>EMAIL</span><strong>{{ employee.name|lower }}@bytecafe.local</strong></div>
+      <div><span>TEAM</span><strong>Operations</strong></div>
+      <div><span>LOCATION</span><strong>Downtown Cafe</strong></div>
+      {% if recovery_code %}
+      <div><span>RECOVERY CODE</span><strong>{{ recovery_code }}</strong></div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% else %}
+<div class="profile-card profile-identity">
+  <div class="avatar">{{ user[0]|upper }}</div>
+  <div>
+    <div class="profile-label">SIGNED IN AS</div>
+    <h2>{{ user }}</h2>
+    <span class="status-chip">ACTIVE</span>
+  </div>
+</div>
+<div class="profile-card"><div class="profile-label">ROLE</div><h2>{{ role|title }}</h2><p>Your employee access is enabled for your ByteCafe workspace.</p></div>
+<div class="profile-card profile-wide">
+  <div class="profile-label">CONTACT DETAILS</div>
+  <div class="detail-grid">
+    <div><span>EMAIL</span><strong>{{ user }}@bytecafe.local</strong></div>
+    <div><span>TEAM</span><strong>Operations</strong></div>
+    <div><span>LOCATION</span><strong>Downtown Cafe</strong></div>
+    <div><span>MEMBER SINCE</span><strong>January 2025</strong></div>
+  </div>
+</div>
+{% endif %}
+</main>
 <footer class="portal-footer"><span>BYTECAFE / PEOPLE FIRST</span><a href="/logout">Log out</a></footer></body></html>

@@ -1,4 +1,39 @@
-<!doctype html><html><head><title>Vault</title><link rel="stylesheet" href="/static/style.css"></head><body>
-<div class="nav"><b class="brand">☕ ByteCafe</b><span>Secret Vault</span></div>
-<div class="card"><div class="icon">🏆</div><div class="badge danger">VAULT UNLOCKED</div><h1>Congratulations!</h1>
-<p>You reached the restricted vault.</p><div class="flag">{{flag}}</div><p>Submit this flag to the CTF scoreboard.</p></div></body></html>
+<!doctype html><html><head><title>Vault | ByteCafe</title><link rel="stylesheet" href="/static/style.css"></head><body class="portal-page vault-page">
+<header class="portal-nav"><a class="portal-brand" href="/dashboard">[BC] <strong>ByteCafe</strong></a><span class="portal-divider"></span><span class="portal-label">Employee Portal / Secret Vault</span><a class="portal-back" href="/admin">Admin Console &rarr;</a></header>
+
+{% if unlocked %}
+<main class="vault-main"><div class="vault-sticker">RESTRICTED<br>AREA</div><section class="vault-card">
+  <div class="vault-icon">🔓</div>
+  <div class="vault-kicker">VAULT UNLOCKED</div>
+  <h1>Congratulations!</h1>
+  <p>You unlocked the secret vault.</p>
+  <div class="vault-flag">{{ flag }}</div>
+  <p class="vault-note">Submit this flag to the CTF scoreboard.</p>
+  <a class="vault-action" href="/dashboard">Return to dashboard &rarr;</a>
+</section></div>
+{% else %}
+<main class="vault-main"><div class="vault-sticker">LOCKED<br>VAULT</div><section class="vault-card">
+  <div class="vault-icon">🔒</div>
+  <div class="vault-kicker">SECRET VAULT</div>
+  <h1>Status: LOCKED</h1>
+  <p>A recovery code is required to access the vault contents.</p>
+
+  <div class="vault-clue">
+    <div class="vault-clue-label">RECOVERY HINT</div>
+    <blockquote class="vault-blockquote">
+      "The employee who never drinks coffee<br>still knows the secret."
+    </blockquote>
+    <div class="vault-clue-meta">Employee ID: <strong>104</strong></div>
+    <div class="vault-clue-meta">Check <a href="/profile?id=104">employee profile</a> for the recovery code.</div>
+  </div>
+
+  <form method="post" class="vault-form">
+    <label for="recovery_code">Enter Recovery Code</label>
+    <div class="field-wrap"><span>🔑</span><input id="recovery_code" name="recovery_code" type="text" placeholder="e.g. 0000" required></div>
+    {% if error %}<div class="error">{{ error }}</div>{% endif %}
+    <button class="signin-button" type="submit">UNLOCK VAULT &rarr;</button>
+  </form>
+</section></div>
+{% endif %}
+
+<footer class="portal-footer"><span>BYTECAFE / SECURITY DESK</span><a href="/logout">Log out</a></footer></body></html>

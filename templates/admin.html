@@ -1,6 +1,18 @@
-<!doctype html><html><head><title>Admin</title><link rel="stylesheet" href="/static/style.css"></head><body>
-<div class="nav"><b class="brand">☕ ByteCafe</b><span>Administrator Console</span><a class="right" href="/logout">Logout</a></div>
-<main><div class="badge danger">ADMIN CONSOLE</div><h1>Internal Administration</h1><p class="lead">Welcome, {{user}}. Administrative services are enabled.</p>
-<div class="grid"><div class="tile"><span>👥</span><h2>Employees</h2><p>Manage employee accounts.</p></div>
-<div class="tile"><span>📦</span><h2>Orders</h2><p>Review all orders.</p></div>
-<a class="tile clickable" href="/vault"><span>🔒</span><h2>Secret Vault</h2><p>Restricted recovery data.</p><b>Open vault →</b></a></div></main></body></html>
+<!doctype html><html><head><title>Admin | ByteCafe</title><link rel="stylesheet" href="/static/style.css"></head><body class="dashboard-page">
+<header class="dashboard-nav"><a class="dashboard-brand" href="/dashboard">☕ <strong>ByteCafe</strong></a><span class="dashboard-divider"></span><span class="dashboard-portal">Management Console</span><a class="logout-button" href="/logout">Logout <span>↪</span></a></header>
+<main class="dashboard-main">
+<div class="dashboard-sticky dashboard-sticky-pink">ADMIN<br>ACCESS<br>SECRET<br>OBJECTIVE<br><span>━━</span></div>
+<section class="dashboard-welcome"><div class="dashboard-badge">ADMIN AREA</div><h1>Administrator Console <span>🔐</span></h1><p>Welcome, {{ user }}. Administrative services are enabled.</p></section>
+
+<section class="dashboard-actions" aria-label="Admin vault">
+  <a class="dashboard-tile tile-pink" href="/vault">
+    <span class="dashboard-icon">🔒</span>
+    <h2>Secret Vault</h2>
+    <p>Restricted recovery<br>data &amp; flags.</p>
+    <b class="dashboard-arrow">→</b>
+  </a>
+</section>
+
+<div class="dashboard-notice"><span>ⓘ</span> The Secret Vault requires a recovery code to unlock. Investigate the team directory for clues.</div>
+</main>
+<footer class="dashboard-footer"><span>© 2025 ByteCafe. All rights reserved.</span><span>Brew&nbsp; | &nbsp;Build&nbsp; | &nbsp;Belong</span></footer></body></html>
