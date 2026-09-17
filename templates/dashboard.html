@@ -1,10 +1,10 @@
 <!doctype html><html><head><title>Dashboard | ByteCafe</title><link rel="stylesheet" href="/static/style.css"></head><body class="dashboard-page">
-<header class="dashboard-nav"><a class="dashboard-brand" href="/">☕ <strong>ByteCafe</strong></a><span class="dashboard-divider"></span><span class="dashboard-portal">Employee Portal</span><a class="logout-button" href="/logout">Logout <span>↪</span></a></header>
+<header class="dashboard-nav"><a class="dashboard-brand" href="/">☕ <strong>ByteCafe</strong></a><span class="dashboard-divider"></span><span class="dashboard-portal">{{ 'Admin Portal' if role == 'admin' else 'Employee Portal' }}</span><a class="logout-button" href="/logout">Logout <span>↪</span></a></header>
 <main class="dashboard-main">
 <div class="dashboard-sticky dashboard-sticky-yellow">GOOD<br>COFFEE<br>BETTER<br>PEOPLE<br><span>━━</span></div>
 <div class="dashboard-sticky dashboard-sticky-pink">FUELING<br>IDEAS<br>DAILY<br><span>━━</span></div>
-<section class="dashboard-welcome"><div class="dashboard-badge">EMPLOYEE AREA</div><h1>Welcome, {{user}} <span>👋</span></h1><p>Your role: <strong>{{role}}</strong></p></section>
-<section class="dashboard-actions" aria-label="Employee portal sections">
+<section class="dashboard-welcome"><div class="dashboard-badge">{{ 'ADMIN AREA' if role == 'admin' else 'EMPLOYEE AREA' }}</div><h1>Welcome, {{user}} <span>👋</span></h1><p>Your role: <strong>{{role}}</strong></p></section>
+<section class="dashboard-actions" aria-label="{{ 'Admin portal sections' if role == 'admin' else 'Employee portal sections' }}">
 <a class="dashboard-tile tile-pink" href="/profile"><span class="dashboard-icon">♙</span><h2>Profile</h2><p>View employee<br>information.</p><b class="dashboard-arrow">→</b></a>
 <a class="dashboard-tile tile-yellow" href="/orders"><span class="dashboard-icon">☕</span><h2>Orders</h2><p>Review your recent<br>coffee orders.</p><b class="dashboard-arrow">→</b></a>
 <a class="dashboard-tile tile-green" href="/reports"><span class="dashboard-icon">▥</span><h2>Reports</h2><p>Department activity<br>summary.</p><b class="dashboard-arrow">→</b></a>

@@ -6,10 +6,17 @@ FLAG = "FLAG{Luxar-Converge}"
 
 # Employee directory for reconnaissance phase
 EMPLOYEES = {
+    "100": {"name": "AMAL", "role": "CTO", "coffee": "Decaf (none)"},
     "101": {"name": "Alice", "role": "Barista", "coffee": "Oat Latte"},
     "102": {"name": "Bob", "role": "Barista", "coffee": "Espresso"},
     "103": {"name": "Carol", "role": "Manager", "coffee": "Cappuccino"},
     "104": {"name": "David", "role": "Manager", "coffee": "Decaf (none)"},
+    "105": {"name": "Deon", "role": "Tech Lead", "coffee": "Decaf (none)"},
+    "106": {"name": "Karthik", "role": "CTO", "coffee": "Decaf (none)"},
+    "107": {"name": "Diya", "role": "CTO", "coffee": "Decaf (none)"},
+    "108": {"name": "JOHAN", "role": "Tech Lead", "coffee": "Decaf (none)"},
+    "109": {"name": "SIVAPRIYA", "role": "VOLUNTEER", "coffee": "Decaf (none)"},
+
 }
 
 def encode_session(user="employee", role="employee"):
