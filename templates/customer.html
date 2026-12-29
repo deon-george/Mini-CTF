@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Customer Portal | ByteCafe</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="portal-page customer-page">
+  <header class="portal-nav customer-nav">
+    <a class="portal-brand" href="/">☕ <strong>ByteCafe</strong></a>
+    <span class="portal-divider"></span>
+    <span class="portal-label">Customer Portal</span>
+    <div class="customer-nav-actions">
+      <button type="button" class="bag-chip" id="bagChip" onclick="openBagDrawer()">Bag <strong id="bagCount">0</strong></button>
+      <a class="portal-back" href="/logout">Logout <span>↪</span></a>
+    </div>
+  </header>
+
+  <main class="customer-main">
+    <!-- Welcome Hero -->
+    <section class="customer-hero">
+      <div class="customer-hero-copy">
+        <div class="portal-kicker">CUSTOMER MENU &amp; LOUNGE</div>
+        <h1>Hey {{ user }}, grab your brew ☕</h1>
+        <p>Freshly roasted single-origin beans, handcrafted iced drinks, and warm bakery pairings. Browse photos, check pricing, and share your review below.</p>
+      </div>
+      <div class="customer-hero-stats">
+        <div class="hero-stat-card stat-pink">
+          <span>MENU ITEMS</span>
+          <strong>{{ menu_items|length }}</strong>
+        </div>
+        <div class="hero-stat-card stat-yellow">
+          <span>AVG RATING</span>
+          <strong id="avgRating">4.8 ★</strong>
+        </div>
+        <div class="hero-stat-card stat-green">
+          <span>REVIEWS</span>
+          <strong id="totalReviews">3</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- Category Filters -->
+    <section class="menu-filter-bar" aria-label="Filter coffee menu">
+      {% for cat in categories %}
+        <button
+          type="button"
+          class="filter-pill {% if loop.first %}active{% endif %}"
+          data-category="{{ cat }}"
+        >{{ cat }}</button>
+      {% endfor %}
+    </section>
+
+    <!-- Coffee Menu Grid -->
+    <section class="coffee-grid" id="coffeeGrid" aria-label="Coffee menu">
+      {% for item in menu_items %}
+        <article class="coffee-card accent-{{ item.accent }}" data-category="{{ item.category }}" data-id="{{ item.id }}">
+          <div class="coffee-photo-wrap">
+            <img src="{{ item.image }}" alt="{{ item.name }}" loading="lazy">
+            <span class="coffee-badge">{{ item.badge }}</span>
+            <button type="button" class="fav-btn" data-id="{{ item.id }}" aria-label="Save {{ item.name }} as favorite" onclick="toggleFavorite('{{ item.id }}', this)">♡</button>
+          </div>
+          <div class="coffee-body">
+            <div class="coffee-meta-row">
+              <span class="coffee-category">{{ item.category }}</span>
+              <span class="coffee-sizes">{{ item.sizes }}</span>
+            </div>
+            <h2>{{ item.name }}</h2>
+            <p>{{ item.description }}</p>
+            <div class="coffee-card-foot">
+              <div class="coffee-price">${{ "%.2f"|format(item.price) }}</div>
+              <button
+                type="button"
+                class="add-bag-btn"
+                onclick="addToBag('{{ item.id }}', '{{ item.name|e }}', {{ item.price }})"
+              >+ Add to Bag</button>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </section>
+
+    <!-- Customer Review Section -->
+    <section class="reviews-section" id="reviews">
+      <div class="reviews-layout">
+        <!-- Review Submission Form -->
+        <div class="review-form-card">
+          <div class="portal-kicker kicker-yellow">WRITE A REVIEW</div>
+          <h2>Rate your ByteCafe experience.</h2>
+          <p>Tell us what you loved about your drink or pastry. Reviews are saved in your browser's local storage.</p>
+
+          <div id="reviewNotice" class="review-success" style="display:none;"></div>
+          <div id="reviewError" class="error login-error" style="display:none;"></div>
+
+          <form id="reviewForm" class="review-form" novalidate>
+            <label for="reviewName">Your Name</label>
+            <input id="reviewName" type="text" value="{{ user }}" placeholder="Your name" required maxlength="40">
+
+            <label for="reviewDrink">Coffee / Item</label>
+            <select id="reviewDrink" required>
+              <option value="Overall Experience">Overall ByteCafe Experience</option>
+              {% for item in menu_items %}
+                <option value="{{ item.name }}">{{ item.name }} — ${{ "%.2f"|format(item.price) }}</option>
+              {% endfor %}
+            </select>
+
+            <label>Your Rating</label>
+            <div class="star-picker" id="starPicker" role="radiogroup" aria-label="Star rating">
+              <button type="button" class="star-btn active" data-value="1" aria-label="1 star">★</button>
+              <button type="button" class="star-btn active" data-value="2" aria-label="2 stars">★</button>
+              <button type="button" class="star-btn active" data-value="3" aria-label="3 stars">★</button>
+              <button type="button" class="star-btn active" data-value="4" aria-label="4 stars">★</button>
+              <button type="button" class="star-btn active" data-value="5" aria-label="5 stars">★</button>
+              <span class="star-label" id="starLabel">5 / 5</span>
+            </div>
+
+            <label for="reviewText">Your Review</label>
+            <textarea id="reviewText" rows="4" placeholder="Share flavor notes, vibe, service, or your go-to order..." required maxlength="400"></textarea>
+
+            <button type="submit" class="review-submit-btn">Post Review <span>→</span></button>
+          </form>
+        </div>
+
+        <!-- Reviews Feed -->
+        <div class="reviews-feed-card">
+          <div class="feed-header">
+            <div>
+              <div class="portal-kicker">CUSTOMER FEEDBACK</div>
+              <h2>Recent reviews.</h2>
+            </div>
+            <button type="button" class="clear-reviews-btn" onclick="resetDemoReviews()" title="Restore default reviews">Reset</button>
+          </div>
+          <div id="reviewsList" class="reviews-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Order Bag Modal -->
+  <div id="bagModal" class="bag-modal" style="display:none;" role="dialog" aria-modal="true" aria-label="Your Coffee Bag">
+    <div class="bag-modal-box">
+      <div class="bag-modal-head">
+        <h2>☕ Your Coffee Bag</h2>
+        <button type="button" class="bag-close" onclick="closeBagDrawer()">✕</button>
+      </div>
+      <div id="bagItems" class="bag-items"></div>
+      <div class="bag-footer">
+        <div class="bag-total"><span>TOTAL</span><strong id="bagTotal">$0.00</strong></div>
+        <div class="bag-btn-row">
+          <button type="button" class="bag-clear-btn" onclick="clearBag()">Clear</button>
+          <button type="button" class="bag-order-btn" onclick="placeOrder()">Place Demo Order →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="customer-toast" role="status" aria-live="polite"></div>
+
+  <footer class="portal-footer customer-footer">
+    <span>© 2025 BYTECAFE / CUSTOMER PORTAL</span>
+    <a href="/logout">Log out &rarr;</a>
+  </footer>
+
+  <script>
+    const CURRENT_USER = {{ user|tojson }};
+    const REVIEWS_KEY = "bytecafe_reviews";
+    const BAG_KEY = "bytecafe_bag";
+    const FAVS_KEY = "bytecafe_favorites";
+
+    const SEED_REVIEWS = [
+      {
+        id: "seed-1",
+        name: "Maya",
+        drink: "Iced Oat Latte",
+        rating: 5,
+        text: "Silky espresso with the creamiest oat milk ratio in town. My morning ritual before standup!",
+        date: "2 days ago"
+      },
+      {
+        id: "seed-2",
+        name: "Rohan",
+        drink: "Espresso + Croissant Combo",
+        rating: 5,
+        text: "The croissant is ridiculously flaky and the double shot hits just right. Best $7.80 combo around.",
+        date: "5 days ago"
+      },
+      {
+        id: "seed-3",
+        name: "Nisha",
+        drink: "Matcha Tonic",
+        rating: 4,
+        text: "Super refreshing on a warm afternoon! Subtle lime twist pairs nicely with the earthy matcha.",
+        date: "1 week ago"
+      }
+    ];
+
+    let selectedRating = 5;
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.remove("show"), 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // Category filter pills
+    document.querySelectorAll(".filter-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const cat = btn.dataset.category;
+        document.querySelectorAll(".coffee-card").forEach(card => {
+          const show = cat === "All" || card.dataset.category === cat;
+          card.style.display = show ? "flex" : "none";
+        });
+      });
+    });
+
+    // Favorites
+    function loadFavs() {
+      try { return JSON.parse(localStorage.getItem(FAVS_KEY) || "[]"); } catch { return []; }
+    }
+    function syncFavButtons() {
+      const favs = loadFavs();
+      document.querySelectorAll(".fav-btn").forEach(btn => {
+        const isFav = favs.includes(btn.dataset.id);
+        btn.classList.toggle("active", isFav);
+        btn.textContent = isFav ? "♥" : "♡";
+      });
+    }
+    function toggleFavorite(id, btn) {
+      let favs = loadFavs();
+      if (favs.includes(id)) {
+        favs = favs.filter(x => x !== id);
+        showToast("Removed from favorites");
+      } else {
+        favs.push(id);
+        showToast("Saved to favorites ♥");
+      }
+      localStorage.setItem(FAVS_KEY, JSON.stringify(favs));
+      syncFavButtons();
+    }
+
+    // Bag
+    function loadBag() {
+      try { return JSON.parse(localStorage.getItem(BAG_KEY) || "[]"); } catch { return []; }
+    }
+    function saveBag(bag) {
+      localStorage.setItem(BAG_KEY, JSON.stringify(bag));
+      updateBagCount();
+    }
+    function updateBagCount() {
+      const bag = loadBag();
+      const qty = bag.reduce((sum, item) => sum + item.qty, 0);
+      document.getElementById("bagCount").textContent = qty;
+    }
+    function addToBag(id, name, price) {
+      const bag = loadBag();
+      const existing = bag.find(item => item.id === id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        bag.push({ id, name, price, qty: 1 });
+      }
+      saveBag(bag);
+      showToast(name + " added to bag");
+    }
+    function openBagDrawer() {
+      renderBag();
+      document.getElementById("bagModal").style.display = "grid";
+    }
+    function closeBagDrawer() {
+      document.getElementById("bagModal").style.display = "none";
+    }
+    function renderBag() {
+      const bag = loadBag();
+      const container = document.getElementById("bagItems");
+      if (bag.length === 0) {
+        container.innerHTML = '<div class="bag-empty">Your bag is empty. Add a coffee to get started!</div>';
+        document.getElementById("bagTotal").textContent = "$0.00";
+        return;
+      }
+      let total = 0;
+      container.innerHTML = bag.map(item => {
+        const sub = item.price * item.qty;
+        total += sub;
+        return (
+          '<div class="bag-item-row">' +
+            '<div><strong>' + escapeHtml(item.name) + '</strong><span>$' + item.price.toFixed(2) + ' each</span></div>' +
+            '<div class="bag-qty-controls">' +
+              '<button type="button" onclick="changeQty(\'' + escapeHtml(item.id) + '\', -1)">−</button>' +
+              '<b>' + item.qty + '</b>' +
+              '<button type="button" onclick="changeQty(\'' + escapeHtml(item.id) + '\', 1)">+</button>' +
+            '</div>' +
+            '<strong class="bag-sub">$' + sub.toFixed(2) + '</strong>' +
+          '</div>'
+        );
+      }).join("");
+      document.getElementById("bagTotal").textContent = "$" + total.toFixed(2);
+    }
+    function changeQty(id, delta) {
+      let bag = loadBag();
+      const item = bag.find(x => x.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) bag = bag.filter(x => x.id !== id);
+      saveBag(bag);
+      renderBag();
+    }
+    function clearBag() {
+      saveBag([]);
+      renderBag();
+    }
+    function placeOrder() {
+      const bag = loadBag();
+      if (bag.length === 0) {
+        showToast("Add at least one drink first!");
+        return;
+      }
+      saveBag([]);
+      closeBagDrawer();
+      showToast("Demo order placed for " + CURRENT_USER + "! ☕");
+    }
+    document.getElementById("bagModal").addEventListener("click", (e) => {
+      if (e.target.id === "bagModal") closeBagDrawer();
+    });
+
+    // Star picker
+    function paintStars(val) {
+      selectedRating = val;
+      document.querySelectorAll(".star-btn").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.value) <= val);
+      });
+      document.getElementById("starLabel").textContent = val + " / 5";
+    }
+    document.querySelectorAll(".star-btn").forEach(btn => {
+      btn.addEventListener("click", () => paintStars(Number(btn.dataset.value)));
+    });
+
+    // Reviews
+    function loadReviews() {
+      try {
+        const raw = localStorage.getItem(REVIEWS_KEY);
+        if (!raw) {
+          localStorage.setItem(REVIEWS_KEY, JSON.stringify(SEED_REVIEWS));
+          return SEED_REVIEWS.slice();
+        }
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : [];
+      } catch {
+        return SEED_REVIEWS.slice();
+      }
+    }
+    function saveReviews(reviews) {
+      localStorage.setItem(REVIEWS_KEY, JSON.stringify(reviews));
+    }
+    function renderReviews() {
+      const reviews = loadReviews();
+      const list = document.getElementById("reviewsList");
+      document.getElementById("totalReviews").textContent = reviews.length;
+      if (reviews.length === 0) {
+        document.getElementById("avgRating").textContent = "—";
+        list.innerHTML = '<div class="bag-empty">No reviews yet. Be the first to share one!</div>';
+        return;
+      }
+      const avg = reviews.reduce((sum, r) => sum + Number(r.rating || 5), 0) / reviews.length;
+      document.getElementById("avgRating").textContent = avg.toFixed(1) + " ★";
+      list.innerHTML = reviews.map(r => {
+        const stars = "★".repeat(r.rating) + "☆".repeat(Math.max(0, 5 - r.rating));
+        const initial = (r.name || "C").trim().charAt(0).toUpperCase();
+        return (
+          '<article class="review-item">' +
+            '<div class="review-item-head">' +
+              '<div class="review-avatar">' + escapeHtml(initial) + '</div>' +
+              '<div class="review-author-info">' +
+                '<strong>' + escapeHtml(r.name) + '</strong>' +
+                '<span>' + escapeHtml(r.drink) + ' &bull; ' + escapeHtml(r.date || "Just now") + '</span>' +
+              '</div>' +
+              '<div class="review-stars" aria-label="' + r.rating + ' out of 5 stars">' + stars + '</div>' +
+            '</div>' +
+            '<p class="review-body">' + escapeHtml(r.text) + '</p>' +
+          '</article>'
+        );
+      }).join("");
+    }
+    function resetDemoReviews() {
+      saveReviews(SEED_REVIEWS.slice());
+      renderReviews();
+      showToast("Default reviews restored");
+    }
+
+    document.getElementById("reviewForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("reviewName").value.trim() || CURRENT_USER;
+      const drink = document.getElementById("reviewDrink").value;
+      const text = document.getElementById("reviewText").value.trim();
+      const err = document.getElementById("reviewError");
+      const ok = document.getElementById("reviewNotice");
+
+      if (!text) {
+        ok.style.display = "none";
+        err.textContent = "Please write a short review before submitting.";
+        err.style.display = "block";
+        return;
+      }
+
+      const reviews = loadReviews();
+      reviews.unshift({
+        id: "rev-" + Date.now(),
+        name,
+        drink,
+        rating: selectedRating,
+        text,
+        date: "Just now"
+      });
+      saveReviews(reviews);
+      renderReviews();
+
+      err.style.display = "none";
+      ok.textContent = "Thanks for your review! Saved to your browser.";
+      ok.style.display = "block";
+      document.getElementById("reviewText").value = "";
+      paintStars(5);
+      showToast("Review posted! ★");
+    });
+
+    // Init
+    syncFavButtons();
+    updateBagCount();
+    renderReviews();
+  </script>
+</body>
+</html>
