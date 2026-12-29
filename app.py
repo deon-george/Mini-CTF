@@ -97,8 +97,6 @@ ROLE_META = {
         "subtitle": "Sign in to explore our menu, pricing, and leave reviews.",
         "icon": "☕",
         "allow_signup": True,
-        "default_user": "customer",
-        "default_pass": "latte123",
     },
     "employee": {
         "key": "employee",
@@ -108,8 +106,6 @@ ROLE_META = {
         "subtitle": "Use your ByteCafe employee credentials.",
         "icon": "♙",
         "allow_signup": True,
-        "default_user": "employee",
-        "default_pass": "coffee123",
     },
     "admin": {
         "key": "admin",
@@ -119,14 +115,12 @@ ROLE_META = {
         "subtitle": "Authorized ByteCafe administrators only.",
         "icon": "🔐",
         "allow_signup": False,
-        "default_user": None,
-        "default_pass": None,
     },
 }
 
 MENU_CATEGORIES = ["All", "Espresso Bar", "Signature", "Hot Classics", "Cold Brew", "Seasonal", "Bakery"]
 
-def encode_session(user="employee", role="employee"):
+def encode_session(user, role):
     raw = json.dumps({"user": user, "role": role}, separators=(",", ":"))
     return base64.b64encode(raw.encode()).decode()
 
@@ -157,18 +151,6 @@ def robots():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        username = request.form.get("username", "").strip()
-        password = request.form.get("password", "")
-        if username == "employee" and password == "coffee123":
-            response = make_response(redirect("/dashboard"))
-            # INTENTIONAL CTF VULNERABILITY:
-            # The server trusts the client-controlled role inside the cookie.
-            response.set_cookie("session", encode_session("employee", "employee"))
-            return response
-        if username == "customer" and password == "latte123":
-            response = make_response(redirect("/customer"))
-            response.set_cookie("session", encode_session("customer", "customer"))
-            return response
         return render_template("select_role.html", error="Please select your role before logging in.")
     return render_template("select_role.html", error=None)
 
@@ -187,7 +169,7 @@ def login_role(role):
         local_auth = request.form.get("local_auth") == "1"
 
         if role == "employee":
-            if (username == "employee" and password == "coffee123") or (local_auth and username):
+            if local_auth and username:
                 response = make_response(redirect("/dashboard"))
                 # INTENTIONAL CTF VULNERABILITY:
                 # The server trusts the client-controlled role inside the cookie.
@@ -196,20 +178,20 @@ def login_role(role):
             return render_template(
                 "login.html",
                 role_meta=meta,
-                error="Invalid employee credentials. Create an account or use the demo login.",
+                error="Invalid employee credentials. Create an account or check your login details.",
                 prefill_user=username,
                 registered=False,
             )
 
         if role == "customer":
-            if (username == "customer" and password == "latte123") or (local_auth and username):
+            if local_auth and username:
                 response = make_response(redirect("/customer"))
                 response.set_cookie("session", encode_session(username, "customer"))
                 return response
             return render_template(
                 "login.html",
                 role_meta=meta,
-                error="Invalid customer credentials. Create an account or use the demo login.",
+                error="Invalid customer credentials. Create an account or check your login details.",
                 prefill_user=username,
                 registered=False,
             )

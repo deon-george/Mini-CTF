@@ -63,14 +63,7 @@
         </div>
       {% endif %}
 
-      {% if role_meta.default_user %}
-        <div class="login-credentials">
-          <span>ⓘ</span>
-          <strong>Demo {{ role_meta.title }} Credential</strong><br>
-          <span>Username: <b>{{ role_meta.default_user }}</b></span><br>
-          <span>Password: <b>{{ role_meta.default_pass }}</b></span>
-        </div>
-      {% else %}
+      {% if role_meta.key == "admin" %}
         <div class="login-credentials login-credentials-admin">
           <span>ⓘ</span>
           <strong>Restricted Administrator Portal</strong><br>
@@ -78,7 +71,6 @@
         </div>
       {% endif %}
 
-      <div id="savedAccountsNote" class="saved-accounts-note" style="display:none;"></div>
     </section>
   </main>
 
@@ -90,8 +82,6 @@
   <script>
     const ROLE = {{ role_meta.key|tojson }};
     const ALLOW_SIGNUP = {{ role_meta.allow_signup|tojson }};
-    const DEFAULT_USER = {{ role_meta.default_user|tojson }};
-    const DEFAULT_PASS = {{ role_meta.default_pass|tojson }};
     const ACCOUNTS_KEY = "bytecafe_accounts";
 
     function loadAccounts() {
@@ -118,17 +108,6 @@
       box.style.display = "block";
     }
 
-    // Show how many locally registered accounts exist for this role
-    if (ALLOW_SIGNUP) {
-      const roleAccounts = loadAccounts().filter(a => a.role === ROLE);
-      if (roleAccounts.length > 0) {
-        const note = document.getElementById("savedAccountsNote");
-        const names = roleAccounts.map(a => a.username).join(", ");
-        note.innerHTML = "<strong>Saved in this browser:</strong> " + roleAccounts.length + " " + ROLE + " account" + (roleAccounts.length === 1 ? "" : "s") + " (" + names.replace(/</g, "&lt;") + ")";
-        note.style.display = "block";
-      }
-    }
-
     document.getElementById("loginForm").addEventListener("submit", function (event) {
       const username = document.getElementById("username").value.trim();
       const password = document.getElementById("password").value;
@@ -142,12 +121,6 @@
 
       if (!ALLOW_SIGNUP) {
         // Admin login always goes straight to the server
-        localAuthInput.value = "0";
-        return;
-      }
-
-      // Check default demo credentials first
-      if (username === DEFAULT_USER && password === DEFAULT_PASS) {
         localAuthInput.value = "0";
         return;
       }

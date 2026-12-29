@@ -1,19 +1,10 @@
 # ByteCafe — Cookie Monster CTF
 
-Medium web exploitation challenge.
+XSS based web exploitation.
 
 ## Run
 
-### Windows (PowerShell)
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-python app.py
-```
-
-### macOS / Linux
+### Linux
 
 ```bash
 python3 -m venv .venv
@@ -24,13 +15,13 @@ python3 app.py
 
 Open http://127.0.0.1:5000
 
-Credentials: `employee` / `coffee123`
+Create a customer or employee account from the corresponding portal to sign in.
 
 ## Intended exploit
 
 The `session` cookie contains Base64-encoded JSON:
 
-`{"user":"employee","role":"employee"}`
+`{"user":"your-username","role":"employee"}`
 
 The server incorrectly trusts the client-controlled `role`. Decode the cookie, change the role to `admin`, re-encode it, replace the cookie in browser DevTools, refresh, then open the Secret Vault.
 

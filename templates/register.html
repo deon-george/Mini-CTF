@@ -141,9 +141,7 @@
       }
 
       const accounts = loadAccounts();
-      const reserved = (ROLE === "employee" && username.toLowerCase() === "employee") ||
-                       (ROLE === "customer" && username.toLowerCase() === "customer");
-      const exists = reserved || accounts.some(
+      const exists = accounts.some(
         acc => acc.role === ROLE && String(acc.username).toLowerCase() === username.toLowerCase()
       );
 
