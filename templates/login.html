@@ -1,19 +1,175 @@
-<!doctype html><html><head><title>Employee Login | ByteCafe</title><link rel="stylesheet" href="/static/style.css"></head><body class="login-page">
-<header class="login-nav"><a class="login-brand" href="/">☕ <strong>ByteCafe</strong></a><span class="login-divider"></span><span class="login-portal">Employee Portal</span><a class="home-button" href="/">Back to Home <span>⌂</span></a></header>
-<main class="login-main">
-<div class="login-sticky login-sticky-yellow">GOOD<br>COFFEE<br>BETTER<br>PEOPLE<br><span>━━</span></div>
-<div class="login-sticky login-sticky-green">SAME<br>PEOPLE<br>DIFFERENT<br>IDEAS<br><span>━━</span></div>
-<div class="login-sticky login-sticky-pink">LOGIN<br>WORK<br>HACK<br>REPEAT<br><span>━━</span></div>
-<div class="coffee-cup">☕<strong>FUEL<br>YOUR<br>IDEAS</strong></div>
-<section class="login-card">
-<div class="login-copy"><div class="secure-label">SECURE ACCESS</div><h1>Employee<br>Login</h1><p>Use your ByteCafe employee credentials.</p></div><div class="lock-mark">🔒</div>
-{% if error %}<div class="error login-error">{{error}}</div>{% endif %}
-<form method="post" class="login-form"><label for="username">Username</label><div class="field-wrap"><span>♙</span><input id="username" name="username" placeholder="Enter your username" autocomplete="username" required></div>
-<label for="password">Password</label><div class="field-wrap"><span>♙</span><input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required><button class="password-toggle" type="button" aria-label="Show password" onclick="togglePassword()">◉</button></div>
-<button class="signin-button" type="submit">Sign in <span>→</span></button></form>
-<div class="login-credentials"><span>ⓘ</span><strong>Employee Credential</strong><br><span>Username: employee</span><br><span>Password: coffee123</span></div>
-</section>
-</main>
-<footer class="login-footer"><span>© 2025 ByteCafe<br>Employee Portal</span><span>BREW&nbsp; | &nbsp;BUILD&nbsp; | &nbsp;BELONG</span></footer>
-<script>function togglePassword(){const input=document.getElementById('password');const button=document.querySelector('.password-toggle');const visible=input.type==='text';input.type=visible?'password':'text';button.setAttribute('aria-label',visible?'Show password':'Hide password');}</script>
-</body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ role_meta.title }} Login | ByteCafe</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="login-page">
+  <header class="login-nav">
+    <a class="login-brand" href="/">☕ <strong>ByteCafe</strong></a>
+    <span class="login-divider"></span>
+    <span class="login-portal">{{ role_meta.portal }}</span>
+    <div class="nav-right-group">
+      <a class="nav-sub-btn" href="/login">Switch Role</a>
+      <a class="home-button" href="/">Home <span>⌂</span></a>
+    </div>
+  </header>
+
+  <main class="login-main">
+    <div class="login-sticky login-sticky-yellow">GOOD<br>COFFEE<br>BETTER<br>PEOPLE<br><span>━━</span></div>
+    <div class="login-sticky login-sticky-green">SAME<br>PEOPLE<br>DIFFERENT<br>IDEAS<br><span>━━</span></div>
+    <div class="login-sticky login-sticky-pink">LOGIN<br>WORK<br>BREW<br>REPEAT<br><span>━━</span></div>
+    <div class="coffee-cup">☕<strong>FUEL<br>YOUR<br>IDEAS</strong></div>
+
+    <section class="login-card">
+      <div class="login-copy">
+        <div class="secure-label">STEP 2 OF 2 &bull; {{ role_meta.badge }}</div>
+        <h1>{{ role_meta.title }}<br>Login</h1>
+        <p>{{ role_meta.subtitle }}</p>
+      </div>
+      <div class="lock-mark">{{ role_meta.icon }}</div>
+
+      <div id="clientError" class="error login-error" style="display:none;"></div>
+      {% if registered %}
+        <div class="login-success-banner">Account created in browser storage! Sign in below with your new credentials.</div>
+      {% endif %}
+      {% if error %}<div class="error login-error">{{ error }}</div>{% endif %}
+
+      <form id="loginForm" method="post" class="login-form" novalidate>
+        <input type="hidden" name="local_auth" id="localAuth" value="0">
+
+        <label for="username">Username</label>
+        <div class="field-wrap">
+          <span>♙</span>
+          <input id="username" name="username" value="{{ prefill_user or '' }}" placeholder="Enter your username" autocomplete="username" required>
+        </div>
+
+        <label for="password">Password</label>
+        <div class="field-wrap">
+          <span>🔑</span>
+          <input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+          <button class="password-toggle" type="button" aria-label="Show password" onclick="togglePassword()">◉</button>
+        </div>
+
+        <button class="signin-button" type="submit">Sign in as {{ role_meta.title }} <span>→</span></button>
+      </form>
+
+      {% if role_meta.allow_signup %}
+        <div class="auth-switch-row">
+          <span>New {{ role_meta.title|lower }}?</span>
+          <a href="/register/{{ role_meta.key }}">Create an account &rarr;</a>
+        </div>
+      {% endif %}
+
+      {% if role_meta.default_user %}
+        <div class="login-credentials">
+          <span>ⓘ</span>
+          <strong>Demo {{ role_meta.title }} Credential</strong><br>
+          <span>Username: <b>{{ role_meta.default_user }}</b></span><br>
+          <span>Password: <b>{{ role_meta.default_pass }}</b></span>
+        </div>
+      {% else %}
+        <div class="login-credentials login-credentials-admin">
+          <span>ⓘ</span>
+          <strong>Restricted Administrator Portal</strong><br>
+          <span>Public self-registration is disabled for admin accounts.</span>
+        </div>
+      {% endif %}
+
+      <div id="savedAccountsNote" class="saved-accounts-note" style="display:none;"></div>
+    </section>
+  </main>
+
+  <footer class="login-footer">
+    <span>© 2025 ByteCafe<br>{{ role_meta.portal }}</span>
+    <span>BREW&nbsp; | &nbsp;BUILD&nbsp; | &nbsp;BELONG</span>
+  </footer>
+
+  <script>
+    const ROLE = {{ role_meta.key|tojson }};
+    const ALLOW_SIGNUP = {{ role_meta.allow_signup|tojson }};
+    const DEFAULT_USER = {{ role_meta.default_user|tojson }};
+    const DEFAULT_PASS = {{ role_meta.default_pass|tojson }};
+    const ACCOUNTS_KEY = "bytecafe_accounts";
+
+    function loadAccounts() {
+      try {
+        const raw = localStorage.getItem(ACCOUNTS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function togglePassword() {
+      const input = document.getElementById("password");
+      const button = document.querySelector(".password-toggle");
+      const visible = input.type === "text";
+      input.type = visible ? "password" : "text";
+      button.setAttribute("aria-label", visible ? "Show password" : "Hide password");
+    }
+
+    function showError(msg) {
+      const box = document.getElementById("clientError");
+      box.textContent = msg;
+      box.style.display = "block";
+    }
+
+    // Show how many locally registered accounts exist for this role
+    if (ALLOW_SIGNUP) {
+      const roleAccounts = loadAccounts().filter(a => a.role === ROLE);
+      if (roleAccounts.length > 0) {
+        const note = document.getElementById("savedAccountsNote");
+        const names = roleAccounts.map(a => a.username).join(", ");
+        note.innerHTML = "<strong>Saved in this browser:</strong> " + roleAccounts.length + " " + ROLE + " account" + (roleAccounts.length === 1 ? "" : "s") + " (" + names.replace(/</g, "&lt;") + ")";
+        note.style.display = "block";
+      }
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", function (event) {
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+      const localAuthInput = document.getElementById("localAuth");
+
+      if (!username || !password) {
+        event.preventDefault();
+        showError("Please enter both your username and password.");
+        return;
+      }
+
+      if (!ALLOW_SIGNUP) {
+        // Admin login always goes straight to the server
+        localAuthInput.value = "0";
+        return;
+      }
+
+      // Check default demo credentials first
+      if (username === DEFAULT_USER && password === DEFAULT_PASS) {
+        localAuthInput.value = "0";
+        return;
+      }
+
+      // Check browser localStorage accounts for this role
+      const accounts = loadAccounts();
+      const match = accounts.find(
+        acc =>
+          acc.role === ROLE &&
+          String(acc.username).toLowerCase() === username.toLowerCase() &&
+          acc.password === password
+      );
+
+      if (match) {
+        document.getElementById("username").value = match.username;
+        localAuthInput.value = "1";
+        return;
+      }
+
+      event.preventDefault();
+      showError("Invalid " + ROLE + " credentials. Check your username/password or create an account first.");
+    });
+  </script>
+</body>
+</html>

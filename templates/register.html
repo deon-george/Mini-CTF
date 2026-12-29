@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create {{ role_meta.title }} Account | ByteCafe</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="login-page">
+  <header class="login-nav">
+    <a class="login-brand" href="/">☕ <strong>ByteCafe</strong></a>
+    <span class="login-divider"></span>
+    <span class="login-portal">{{ role_meta.portal }}</span>
+    <div class="nav-right-group">
+      <a class="nav-sub-btn" href="/login/{{ role_meta.key }}">Sign In</a>
+      <a class="home-button" href="/">Home <span>⌂</span></a>
+    </div>
+  </header>
+
+  <main class="login-main">
+    <div class="login-sticky login-sticky-yellow">JOIN<br>THE<br>BYTECAFE<br>CREW<br><span>━━</span></div>
+    <div class="login-sticky login-sticky-green">SAVED<br>LOCALLY<br>READY<br>TO SIP<br><span>━━</span></div>
+    <div class="login-sticky login-sticky-pink">CREATE<br>LOGIN<br>ENJOY<br>COFFEE<br><span>━━</span></div>
+
+    <section class="login-card">
+      <div class="login-copy">
+        <div class="secure-label">NEW {{ role_meta.title|upper }} &bull; LOCAL STORAGE</div>
+        <h1>Create {{ role_meta.title }}<br>Account</h1>
+        <p>Choose your username and password. Your credentials are saved in your browser's local storage.</p>
+      </div>
+      <div class="lock-mark">{{ role_meta.icon }}</div>
+
+      <div id="registerError" class="error login-error" style="display:none;"></div>
+      <div id="registerSuccess" class="login-success-banner" style="display:none;"></div>
+
+      <form id="registerForm" class="login-form" novalidate>
+        <label for="newUsername">Username</label>
+        <div class="field-wrap">
+          <span>♙</span>
+          <input id="newUsername" name="username" placeholder="Choose a username" autocomplete="username" required minlength="2" maxlength="32">
+        </div>
+
+        <label for="newPassword">Password</label>
+        <div class="field-wrap">
+          <span>🔑</span>
+          <input id="newPassword" name="password" type="password" placeholder="Create a password (min 4 chars)" autocomplete="new-password" required minlength="4">
+          <button class="password-toggle" type="button" aria-label="Show password" onclick="toggleField('newPassword', this)">◉</button>
+        </div>
+
+        <label for="confirmPassword">Confirm Password</label>
+        <div class="field-wrap">
+          <span>✓</span>
+          <input id="confirmPassword" name="confirm_password" type="password" placeholder="Re-enter your password" autocomplete="new-password" required minlength="4">
+          <button class="password-toggle" type="button" aria-label="Show password" onclick="toggleField('confirmPassword', this)">◉</button>
+        </div>
+
+        <button class="signin-button signup-submit-btn" type="submit">Create {{ role_meta.title }} Account <span>→</span></button>
+      </form>
+
+      <div class="auth-switch-row">
+        <span>Already have an account?</span>
+        <a href="/login/{{ role_meta.key }}">Sign in here &rarr;</a>
+      </div>
+
+      <div class="login-credentials">
+        <span>ⓘ</span>
+        <strong>Browser Local Storage</strong><br>
+        <span>Accounts created here are stored under key <b>bytecafe_accounts</b> in this browser's <code>localStorage</code>.</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="login-footer">
+    <span>© 2025 ByteCafe<br>{{ role_meta.portal }}</span>
+    <span>BREW&nbsp; | &nbsp;BUILD&nbsp; | &nbsp;BELONG</span>
+  </footer>
+
+  <script>
+    const ROLE = {{ role_meta.key|tojson }};
+    const ACCOUNTS_KEY = "bytecafe_accounts";
+
+    function loadAccounts() {
+      try {
+        const raw = localStorage.getItem(ACCOUNTS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveAccounts(accounts) {
+      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+    }
+
+    function toggleField(id, btn) {
+      const input = document.getElementById(id);
+      const visible = input.type === "text";
+      input.type = visible ? "password" : "text";
+      btn.setAttribute("aria-label", visible ? "Show password" : "Hide password");
+    }
+
+    function showError(msg) {
+      const err = document.getElementById("registerError");
+      const ok = document.getElementById("registerSuccess");
+      ok.style.display = "none";
+      err.textContent = msg;
+      err.style.display = "block";
+    }
+
+    function showSuccess(msg) {
+      const err = document.getElementById("registerError");
+      const ok = document.getElementById("registerSuccess");
+      err.style.display = "none";
+      ok.textContent = msg;
+      ok.style.display = "block";
+    }
+
+    document.getElementById("registerForm").addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      const username = document.getElementById("newUsername").value.trim();
+      const password = document.getElementById("newPassword").value;
+      const confirmPassword = document.getElementById("confirmPassword").value;
+
+      if (username.length < 2) {
+        showError("Username must be at least 2 characters long.");
+        return;
+      }
+      if (!/^[a-zA-Z0-9._-]+$/.test(username)) {
+        showError("Username may only contain letters, numbers, dots, underscores, or hyphens.");
+        return;
+      }
+      if (password.length < 4) {
+        showError("Password must be at least 4 characters long.");
+        return;
+      }
+      if (password !== confirmPassword) {
+        showError("Passwords do not match. Please try again.");
+        return;
+      }
+
+      const accounts = loadAccounts();
+      const reserved = (ROLE === "employee" && username.toLowerCase() === "employee") ||
+                       (ROLE === "customer" && username.toLowerCase() === "customer");
+      const exists = reserved || accounts.some(
+        acc => acc.role === ROLE && String(acc.username).toLowerCase() === username.toLowerCase()
+      );
+
+      if (exists) {
+        showError("That " + ROLE + " username is already taken. Please pick another.");
+        return;
+      }
+
+      accounts.push({
+        username: username,
+        password: password,
+        role: ROLE,
+        createdAt: new Date().toISOString()
+      });
+      saveAccounts(accounts);
+
+      showSuccess("Account saved to localStorage! Redirecting to login...");
+      setTimeout(function () {
+        window.location.href = "/login/" + encodeURIComponent(ROLE) + "?registered=1&username=" + encodeURIComponent(username);
+      }, 900);
+    });
+  </script>
+</body>
+</html>

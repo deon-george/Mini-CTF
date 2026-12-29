@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Select Role | ByteCafe</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="home-page role-select-page">
+  <header class="home-nav">
+    <a class="home-brand" href="/">☕ <strong>ByteCafe</strong></a>
+    <span class="home-divider"></span>
+    <span class="home-portal">Account Login</span>
+    <a class="home-login" href="/">Back to Home <span>⌂</span></a>
+  </header>
+
+  <main class="home-main">
+    <div class="sticky sticky-yellow">PICK<br>YOUR<br>ROLE<br>FIRST<br><span>━━</span></div>
+    <div class="sticky sticky-pink">SIP<br>WORK<br>MANAGE<br><span>━━</span></div>
+
+    <section class="home-intro">
+      <div class="home-badge">STEP 1 OF 2</div>
+      <h1>Choose your role.</h1>
+      <p>Select the portal you want to sign in to. New customers and employees can create an account on the next step.</p>
+      {% if error %}<div class="error login-error role-error">{{ error }}</div>{% endif %}
+    </section>
+
+    <section class="home-actions role-grid" aria-label="Select login role">
+      <a class="home-tile tile-pink role-card" href="/login/customer">
+        <span class="role-tag">SIGN UP AVAILABLE</span>
+        <span class="tile-icon">☕</span>
+        <h2>Customer</h2>
+        <p>Explore coffee photos,<br>prices &amp; post reviews.</p>
+        <div class="role-card-foot">Continue as Customer <b>→</b></div>
+      </a>
+
+      <a class="home-tile tile-yellow role-card" href="/login/employee">
+        <span class="role-tag">SIGN UP AVAILABLE</span>
+        <span class="tile-icon">♙</span>
+        <h2>Employee</h2>
+        <p>Staff profiles, coffee<br>orders &amp; daily reports.</p>
+        <div class="role-card-foot">Continue as Employee <b>→</b></div>
+      </a>
+
+      <a class="home-tile tile-green role-card" href="/login/admin">
+        <span class="role-tag role-tag-dark">RESTRICTED</span>
+        <span class="tile-icon">🔐</span>
+        <h2>Admin</h2>
+        <p>Internal console and<br>security controls.</p>
+        <div class="role-card-foot">Continue as Admin <b>→</b></div>
+      </a>
+    </section>
+
+    <div class="home-notice role-signup-strip">
+      <span>ⓘ</span> New to ByteCafe?
+      <a class="inline-chip-link chip-pink" href="/register/customer">Create Customer Account</a>
+      <a class="inline-chip-link chip-yellow" href="/register/employee">Create Employee Account</a>
+    </div>
+  </main>
+
+  <footer class="home-footer">
+    <span>© 2025 ByteCafe. All rights reserved.</span>
+    <span>Brew&nbsp; | &nbsp;Build&nbsp; | &nbsp;Belong</span>
+  </footer>
+</body>
+</html>

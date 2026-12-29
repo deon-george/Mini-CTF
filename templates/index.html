@@ -1,19 +1,66 @@
-<!doctype html><html><head><title>ByteCafe Employee Portal</title><link rel="stylesheet" href="/static/style.css"></head><body class="home-page">
-<header class="home-nav"><a class="home-brand" href="/">☕ <strong>ByteCafe</strong></a><span class="home-divider"></span><span class="home-portal">Employee Portal</span><a class="home-login" href="/login">Employee Login <span>↪</span></a></header>
-<main class="home-main">
-<div class="sticky sticky-yellow">GOOD<br>COFFEE<br>BETTER<br>PEOPLE<br><span>━━</span></div>
-<div class="sticky sticky-pink">BREW<br>IDEAS<br>DAILY<br><span>━━</span></div>
-<section class="home-intro">
-<div class="home-badge">INTERNAL PORTAL</div>
-<h1>Welcome to ByteCafe <span>☕</span></h1>
-<p>Everything your team needs to keep the coffee flowing.</p>
-</section>
-<section class="home-actions" aria-label="Employee portal sections">
-<a class="home-tile tile-pink" href="/login"><span class="tile-icon">♙</span><h2>Profile</h2><p>View employee<br>information.</p><b class="tile-arrow">→</b></a>
-<a class="home-tile tile-yellow" href="/login"><span class="tile-icon">☕</span><h2>Orders</h2><p>Review your recent<br>coffee orders.</p><b class="tile-arrow">→</b></a>
-<a class="home-tile tile-green" href="/login"><span class="tile-icon">▥</span><h2>Reports</h2><p>Department activity<br>summary.</p><b class="tile-arrow">→</b></a>
-</section>
-<div class="home-notice"><span>ⓘ</span> Log in to access employee tools and internal features.</div>
-</main>
-<footer class="home-footer"><span>© 2025 ByteCafe. All rights reserved.</span><span>Brew&nbsp; | &nbsp;Build&nbsp; | &nbsp;Belong</span></footer>
-</body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ByteCafe — Portal</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="home-page">
+  <header class="home-nav">
+    <a class="home-brand" href="/">☕ <strong>ByteCafe</strong></a>
+    <span class="home-divider"></span>
+    <span class="home-portal">Unified Portal</span>
+    {% if session %}
+      <a class="home-login home-login-alt" href="{{ '/customer' if session.get('role') == 'customer' else '/dashboard' }}">My Portal <span>→</span></a>
+    {% else %}
+      <a class="home-login" href="/login">Login <span>↪</span></a>
+    {% endif %}
+  </header>
+
+  <main class="home-main">
+    <div class="sticky sticky-yellow">GOOD<br>COFFEE<br>BETTER<br>PEOPLE<br><span>━━</span></div>
+    <div class="sticky sticky-pink">BREW<br>IDEAS<br>DAILY<br><span>━━</span></div>
+
+    <section class="home-intro">
+      <div class="home-badge">ALL ACCESS PORTAL</div>
+      <h1>Welcome to ByteCafe <span>☕</span></h1>
+      <p>Craft coffee for our customers, seamless tools for our team, and secure access for administrators.</p>
+      <div class="home-cta-row">
+        <a class="home-primary-cta" href="/login">Login &amp; Choose Role <span>→</span></a>
+        <a class="home-secondary-cta" href="/register/customer">Create Customer Account</a>
+      </div>
+    </section>
+
+    <section class="home-actions" aria-label="ByteCafe user portals">
+      <a class="home-tile tile-pink" href="/login/customer">
+        <span class="tile-icon">☕</span>
+        <h2>Customer</h2>
+        <p>Browse our coffee menu,<br>photos, pricing &amp; reviews.</p>
+        <b class="tile-arrow">→</b>
+      </a>
+      <a class="home-tile tile-yellow" href="/login/employee">
+        <span class="tile-icon">♙</span>
+        <h2>Employee</h2>
+        <p>Access profile lookup,<br>orders &amp; team reports.</p>
+        <b class="tile-arrow">→</b>
+      </a>
+      <a class="home-tile tile-green" href="/login/admin">
+        <span class="tile-icon">🔐</span>
+        <h2>Admin</h2>
+        <p>Administrator console &amp;<br>restricted operations.</p>
+        <b class="tile-arrow">→</b>
+      </a>
+    </section>
+
+    <div class="home-notice">
+      <span>ⓘ</span> Click <strong>Login</strong> above to choose your role, sign in, or create a new Customer / Employee account.
+    </div>
+  </main>
+
+  <footer class="home-footer">
+    <span>© 2025 ByteCafe. All rights reserved.</span>
+    <span>Brew&nbsp; | &nbsp;Build&nbsp; | &nbsp;Belong</span>
+  </footer>
+</body>
+</html>
