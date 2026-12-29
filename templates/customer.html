@@ -6,7 +6,7 @@
   <title>Customer Portal | ByteCafe</title>
   <link rel="stylesheet" href="/static/style.css">
 </head>
-<body class="portal-page customer-page">
+<body class="portal-page customer-page" data-current-user="{{ user }}">
   <header class="portal-nav customer-nav">
     <a class="portal-brand" href="/">☕ <strong>ByteCafe</strong></a>
     <span class="portal-divider"></span>
@@ -59,7 +59,7 @@
           <div class="coffee-photo-wrap">
             <img src="{{ item.image }}" alt="{{ item.name }}" loading="lazy">
             <span class="coffee-badge">{{ item.badge }}</span>
-            <button type="button" class="fav-btn" data-id="{{ item.id }}" aria-label="Save {{ item.name }} as favorite" onclick="toggleFavorite('{{ item.id }}', this)">♡</button>
+            <button type="button" class="fav-btn" data-id="{{ item.id }}" aria-label="Save {{ item.name }} as favorite">♡</button>
           </div>
           <div class="coffee-body">
             <div class="coffee-meta-row">
@@ -73,7 +73,9 @@
               <button
                 type="button"
                 class="add-bag-btn"
-                onclick="addToBag('{{ item.id }}', '{{ item.name|e }}', {{ item.price }})"
+                data-id="{{ item.id }}"
+                data-name="{{ item.name }}"
+                data-price="{{ item.price }}"
               >+ Add to Bag</button>
             </div>
           </div>
@@ -115,8 +117,8 @@
               <span class="star-label" id="starLabel">5 / 5</span>
             </div>
 
-            <label for="reviewText">Your Review</label>
-            <textarea id="reviewText" rows="4" placeholder="Share flavor notes, vibe, service, or your go-to order..." required maxlength="400"></textarea>
+            <label for="reviewText">Your Review <span>(optional)</span></label>
+            <textarea id="reviewText" rows="4" placeholder="Share flavor notes, vibe, service, or your go-to order..." maxlength="400"></textarea>
 
             <button type="submit" class="review-submit-btn">Post Review <span>→</span></button>
           </form>
@@ -164,7 +166,7 @@
   </footer>
 
   <script>
-    const CURRENT_USER = {{ user|tojson }};
+    const CURRENT_USER = document.body.dataset.currentUser || "";
     const REVIEWS_KEY = "bytecafe_reviews";
     const BAG_KEY = "bytecafe_bag";
     const FAVS_KEY = "bytecafe_favorites";
@@ -230,7 +232,12 @@
 
     // Favorites
     function loadFavs() {
-      try { return JSON.parse(localStorage.getItem(FAVS_KEY) || "[]"); } catch { return []; }
+      try {
+        const parsed = JSON.parse(localStorage.getItem(FAVS_KEY) || "[]");
+        return Array.isArray(parsed) ? parsed.filter(id => typeof id === "string") : [];
+      } catch {
+        return [];
+      }
     }
     function syncFavButtons() {
       const favs = loadFavs();
@@ -252,10 +259,32 @@
       localStorage.setItem(FAVS_KEY, JSON.stringify(favs));
       syncFavButtons();
     }
+    document.querySelectorAll(".fav-btn").forEach(btn => {
+      btn.addEventListener("click", () => toggleFavorite(btn.dataset.id, btn));
+    });
+    document.querySelectorAll(".add-bag-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        addToBag(btn.dataset.id, btn.dataset.name, Number(btn.dataset.price));
+      });
+    });
 
     // Bag
     function loadBag() {
-      try { return JSON.parse(localStorage.getItem(BAG_KEY) || "[]"); } catch { return []; }
+      try {
+        const parsed = JSON.parse(localStorage.getItem(BAG_KEY) || "[]");
+        if (!Array.isArray(parsed)) return [];
+        return parsed
+          .filter(item => item && typeof item === "object")
+          .map(item => ({
+            id: String(item.id || ""),
+            name: String(item.name || "Coffee"),
+            price: Number.isFinite(Number(item.price)) ? Number(item.price) : 0,
+            qty: Number.isInteger(Number(item.qty)) ? Math.max(1, Number(item.qty)) : 1
+          }))
+          .filter(item => item.id);
+      } catch {
+        return [];
+      }
     }
     function saveBag(bag) {
       localStorage.setItem(BAG_KEY, JSON.stringify(bag));
@@ -300,9 +329,9 @@
           '<div class="bag-item-row">' +
             '<div><strong>' + escapeHtml(item.name) + '</strong><span>$' + item.price.toFixed(2) + ' each</span></div>' +
             '<div class="bag-qty-controls">' +
-              '<button type="button" onclick="changeQty(\'' + escapeHtml(item.id) + '\', -1)">−</button>' +
+              '<button type="button" data-bag-id="' + escapeHtml(item.id) + '" data-delta="-1" aria-label="Decrease quantity">−</button>' +
               '<b>' + item.qty + '</b>' +
-              '<button type="button" onclick="changeQty(\'' + escapeHtml(item.id) + '\', 1)">+</button>' +
+              '<button type="button" data-bag-id="' + escapeHtml(item.id) + '" data-delta="1" aria-label="Increase quantity">+</button>' +
             '</div>' +
             '<strong class="bag-sub">$' + sub.toFixed(2) + '</strong>' +
           '</div>'
@@ -323,6 +352,11 @@
       saveBag([]);
       renderBag();
     }
+    document.getElementById("bagItems").addEventListener("click", (e) => {
+      const button = e.target.closest("[data-bag-id]");
+      if (!button) return;
+      changeQty(button.dataset.bagId, Number(button.dataset.delta));
+    });
     function placeOrder() {
       const bag = loadBag();
       if (bag.length === 0) {
@@ -336,10 +370,15 @@
     document.getElementById("bagModal").addEventListener("click", (e) => {
       if (e.target.id === "bagModal") closeBagDrawer();
     });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && document.getElementById("bagModal").style.display !== "none") {
+        closeBagDrawer();
+      }
+    });
 
     // Star picker
     function paintStars(val) {
-      selectedRating = val;
+      selectedRating = Math.min(5, Math.max(1, val));
       document.querySelectorAll(".star-btn").forEach(btn => {
         btn.classList.toggle("active", Number(btn.dataset.value) <= val);
       });
@@ -358,7 +397,17 @@
           return SEED_REVIEWS.slice();
         }
         const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) && parsed.length ? parsed : [];
+        if (!Array.isArray(parsed)) return [];
+        return parsed
+          .filter(review => review && typeof review === "object")
+          .map(review => ({
+            id: String(review.id || "rev-" + Date.now()),
+            name: String(review.name || "Customer"),
+            drink: String(review.drink || "Overall Experience"),
+            rating: Math.min(5, Math.max(1, Number(review.rating) || 5)),
+            text: String(review.text || ""),
+            date: String(review.date || "Just now")
+          }));
       } catch {
         return SEED_REVIEWS.slice();
       }
@@ -377,23 +426,43 @@
       }
       const avg = reviews.reduce((sum, r) => sum + Number(r.rating || 5), 0) / reviews.length;
       document.getElementById("avgRating").textContent = avg.toFixed(1) + " ★";
-      list.innerHTML = reviews.map(r => {
-        const stars = "★".repeat(r.rating) + "☆".repeat(Math.max(0, 5 - r.rating));
-        const initial = (r.name || "C").trim().charAt(0).toUpperCase();
-        return (
-          '<article class="review-item">' +
-            '<div class="review-item-head">' +
-              '<div class="review-avatar">' + escapeHtml(initial) + '</div>' +
-              '<div class="review-author-info">' +
-                '<strong>' + escapeHtml(r.name) + '</strong>' +
-                '<span>' + escapeHtml(r.drink) + ' &bull; ' + escapeHtml(r.date || "Just now") + '</span>' +
-              '</div>' +
-              '<div class="review-stars" aria-label="' + r.rating + ' out of 5 stars">' + stars + '</div>' +
-            '</div>' +
-            '<p class="review-body">' + escapeHtml(r.text) + '</p>' +
-          '</article>'
-        );
-      }).join("");
+      list.replaceChildren();
+      reviews.forEach(r => {
+        const rating = Math.min(5, Math.max(1, Number(r.rating) || 5));
+        const stars = "★".repeat(rating) + "☆".repeat(5 - rating);
+        const review = document.createElement("article");
+        review.className = "review-item";
+
+        const header = document.createElement("div");
+        header.className = "review-item-head";
+
+        const avatar = document.createElement("div");
+        avatar.className = "review-avatar";
+        avatar.textContent = (r.name || "C").trim().charAt(0).toUpperCase();
+
+        const authorInfo = document.createElement("div");
+        authorInfo.className = "review-author-info";
+
+        const name = document.createElement("strong");
+        name.textContent = r.name;
+        const drinkDate = document.createElement("span");
+        drinkDate.textContent = r.drink + " • " + (r.date || "Just now");
+        authorInfo.append(name, drinkDate);
+
+        const starsElement = document.createElement("div");
+        starsElement.className = "review-stars";
+        starsElement.setAttribute("aria-label", rating + " out of 5 stars");
+        starsElement.textContent = stars;
+
+        header.append(avatar, authorInfo, starsElement);
+
+        const text = document.createElement("p");
+        text.className = "review-body";
+        text.innerHTML = r.text;
+        
+        review.append(header, text);
+        list.append(review);
+      });
     }
     function resetDemoReviews() {
       saveReviews(SEED_REVIEWS.slice());
@@ -408,13 +477,6 @@
       const text = document.getElementById("reviewText").value.trim();
       const err = document.getElementById("reviewError");
       const ok = document.getElementById("reviewNotice");
-
-      if (!text) {
-        ok.style.display = "none";
-        err.textContent = "Please write a short review before submitting.";
-        err.style.display = "block";
-        return;
-      }
 
       const reviews = loadReviews();
       reviews.unshift({
